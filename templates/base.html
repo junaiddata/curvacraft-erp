@@ -871,8 +871,21 @@
                             </li>
                         {% endfor %}
                     </ul>
+                    <script>
+                    (function () {
+                        var list = document.querySelector('ul.messages');
+                        if (!list) return;
+                        setTimeout(function () {
+                            list.style.transition = 'opacity 0.5s ease, margin 0.5s ease';
+                            list.style.opacity = '0';
+                            setTimeout(function () {
+                                if (list.parentNode) list.parentNode.removeChild(list);
+                            }, 500);
+                        }, 5000);
+                    })();
+                    </script>
                 {% endif %}
-                
+
                 {% block content %}{% endblock %}
             </main>
         </div>
