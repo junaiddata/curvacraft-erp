@@ -194,3 +194,26 @@ class MilestoneTask(models.Model):
         
     def __str__(self):
         return self.description[:50]
+
+
+class ProjectDeletionLog(models.Model):
+    """
+    Permanent audit record written when a project that had invoices is deleted.
+    Stores plain text/numbers only (no FK to the project) so it survives the cascade delete.
+    """
+    deleted_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='project_deletions')
+    deleted_by_username = models.CharField(max_length=150)
+    deleted_at = models.DateTimeField(auto_now_add=True)
+    project_id_snapshot = models.PositiveIntegerField()
+    project_title = models.CharField(max_length=255)
+    customer_name = models.CharField(max_length=255, blank=True)
+    invoice_summary = models.TextField(blank=True, help_text="Invoice numbers, statuses and totals at time of deletion.")
+    total_invoiced = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    total_received = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    reason = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['-deleted_at']
+
+    def __str__(self):
+        return f"{self.project_title} deleted by {self.deleted_by_username} on {self.deleted_at:%Y-%m-%d %H:%M}"

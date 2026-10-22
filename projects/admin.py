@@ -38,3 +38,21 @@ class ProjectAdmin(admin.ModelAdmin):
     
     display_scos.short_description = 'Assigned SCOs'
 
+
+
+from .models import ProjectDeletionLog
+
+@admin.register(ProjectDeletionLog)
+class ProjectDeletionLogAdmin(admin.ModelAdmin):
+    list_display = ('project_title', 'customer_name', 'deleted_by_username', 'deleted_at', 'total_invoiced', 'total_received')
+    search_fields = ('project_title', 'customer_name', 'deleted_by_username', 'invoice_summary')
+    readonly_fields = [f.name for f in ProjectDeletionLog._meta.fields]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

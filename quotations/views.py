@@ -247,7 +247,7 @@ class NumberedCanvas(canvas.Canvas):
         self.drawRightString(letter[0] - 0.75*inch, 0.85*inch, f"Page {self._pageNumber} of {page_count}")
         
         # Company details - left side
-        self.drawString(0.75*inch, 0.85*inch, "CURVACRAFT DESIGN & BUILD STUDIO")
+        self.drawString(0.75*inch, 0.85*inch, "Curvacraft Decoration Design LLC")
         self.drawString(0.75*inch, 0.65*inch, "reachout@curvacraft.com | www.curvacraft.com")
         self.drawString(0.75*inch, 0.45*inch, "Dubai, United Arab Emirates")
         
@@ -307,7 +307,7 @@ def quotation_pdf_view(request, pk):
         topMargin=1.2*inch, 
         bottomMargin=1.5*inch,
         title=f"Quotation {quotation.quotation_number}",
-        author="CURVACRAFT DESIGN & BUILD STUDIO"
+        author="Curvacraft Decoration Design LLC"
     )
     
     # --- NEW: DEFINE CONTENT WIDTH FOR ALIGNMENT ---
@@ -436,7 +436,7 @@ def quotation_pdf_view(request, pk):
     logo = process_logo(logo_url)
     
     if not logo:
-        logo = Paragraph("<b>CURVACRAFT</b><br/><font size='8'>DESIGN & BUILD STUDIO</font>", styles['CompanyName'])
+        logo = Paragraph("<b>Curvacraft</b><br/><font size='8'>Decoration Design LLC</font>", styles['CompanyName'])
     
     # Header table with logo and quotation info
     quote_info = f"""
@@ -479,7 +479,7 @@ def quotation_pdf_view(request, pk):
     
     company_info = f"""
         <font color='#{accent_color.hexval()[2:]}' size='11'><b>FROM</b></font><br/>
-        <font size='10'><b>CURVACRAFT DESIGN & BUILD STUDIO</b></font><br/>
+        <font size='10'><b>CURVACRAFT DECORATION DESIGN LLC</b></font><br/>
         Studio Management Division<br/>
         reachout@curvacraft.com<br/>
         www.curvacraft.com

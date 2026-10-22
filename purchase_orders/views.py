@@ -360,7 +360,7 @@ class NumberedCanvas(canvas.Canvas):
         self.drawRightString(letter[0] - 0.5*inch, 0.5*inch, f"Page {self._pageNumber} of {page_count}")
         
         # Company details - left side - COMPACT
-        self.drawString(0.5*inch, 0.5*inch, "CURVACRAFT DESIGN & BUILD STUDIO")
+        self.drawString(0.5*inch, 0.5*inch, "Curvacraft Decoration Design LLC")
         self.drawString(0.5*inch, 0.35*inch, "reachout@curvacraft.com | www.curvacraft.com")
         self.drawString(0.5*inch, 0.2*inch, "Dubai, United Arab Emirates")
         
@@ -417,7 +417,7 @@ def po_pdf_view(request, pk):
         topMargin=0.6*inch, 
         bottomMargin=0.8*inch,
         title=f"Purchase Order {po.po_number}",
-        author="CURVACRAFT DESIGN & BUILD STUDIO"
+        author="Curvacraft Decoration Design LLC"
     )
     
     # --- DEFINE CONTENT WIDTH FOR ALIGNMENT ---
@@ -551,7 +551,7 @@ def po_pdf_view(request, pk):
     logo = process_logo(logo_url)
     
     if not logo:
-        logo = Paragraph("<b>CURVACRAFT</b><br/><font size='7'>DESIGN & BUILD STUDIO</font>", styles['CompanyName'])
+        logo = Paragraph("<b>Curvacraft</b><br/><font size='7'>Decoration Design LLC</font>", styles['CompanyName'])
     
     # Header table with logo and PO info - COMPACT
     po_info = f"""
@@ -595,7 +595,7 @@ def po_pdf_view(request, pk):
     
     company_info = f"""
         <font color='#{accent_color.hexval()[2:]}' size='8'><b>FROM</b></font><br/>
-        <font size='8'><b>CURVACRAFT DESIGN & BUILD STUDIO</b></font><br/>
+        <font size='8'><b>CURVACRAFT DECORATION DESIGN LLC</b></font><br/>
         Studio Management Division<br/>
         reachout@curvacraft.com<br/>
         www.curvacraft.com

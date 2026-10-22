@@ -120,7 +120,7 @@ class NumberedCanvas(canvas.Canvas):
         self.drawRightString(letter[0] - 0.75*inch, 0.85*inch, f"Page {self._pageNumber} of {page_count}")
         
         # Company details - left side
-        self.drawString(0.75*inch, 0.85*inch, "CURVACRAFT DESIGN & BUILD STUDIO")
+        self.drawString(0.75*inch, 0.85*inch, "Curvacraft Decoration Design LLC")
         self.drawString(0.75*inch, 0.65*inch, "info@curvacraft.com | www.curvacraft.com")
         self.drawString(0.75*inch, 0.45*inch, "Dubai, United Arab Emirates")
         

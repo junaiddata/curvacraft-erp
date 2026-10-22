@@ -873,19 +873,59 @@ def import_fitout_items(request, pk):
 @login_required
 @role_required('admin')
 def project_delete(request, pk):
-    """Handles the confirmation and deletion of a project."""
+    """
+    Handles the confirmation and deletion of a project.
+    If the project has invoices, the admin must re-enter their password; an audit log entry is saved before everything is deleted.
+    """
+    from django.db import transaction
+    from django.urls import reverse
+    from django.http import JsonResponse
+    from .models import ProjectDeletionLog
+
     project = get_object_or_404(Project, pk=pk)
-    
-    # SAFETY CHECK: Prevent deletion if invoices exist.
-    if project.invoices.exists():
-        messages.error(request, f"Cannot delete '{project.title}' because it has invoices linked to it. Consider changing its status to 'Cancelled' instead.")
-        return redirect('projects:project_detail', pk=project.pk)
-        
+    invoices = list(project.invoices.all().order_by('invoice_number'))
+    has_invoices = bool(invoices)
+
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
     if request.method == 'POST':
+        if has_invoices:
+            password = request.POST.get('auth_key', request.POST.get('password', ''))
+            if not request.user.check_password(password):
+                if is_ajax:
+                    return JsonResponse({'ok': False, 'error': 'Incorrect password. The project was not deleted.'}, status=403)
+                messages.error(request, "Incorrect password. The project was not deleted.")
+                return redirect(reverse('projects:project_delete', kwargs={'pk': project.pk}) + '?retry=1')
+
         project_title = project.title
-        project.delete()
-        messages.warning(request, f"Project '{project_title}' and all its related tasks and reports have been permanently deleted.")
-        return redirect('projects:dashboard') # Redirect to the main project list
-        
-    context = {'project': project}
+        with transaction.atomic():
+            if has_invoices:
+                summary = "\n".join(
+                    f"{inv.invoice_number} | {inv.get_status_display()} | Subtotal {inv.subtotal} | Total {inv.grand_total}"
+                    for inv in invoices
+                )
+                ProjectDeletionLog.objects.create(
+                    deleted_by=request.user,
+                    deleted_by_username=request.user.get_username(),
+                    project_id_snapshot=project.pk,
+                    project_title=project.title,
+                    customer_name=project.customer.name,
+                    invoice_summary=summary,
+                    total_invoiced=project.total_invoiced_grand,
+                    total_received=project.total_received,
+                    reason=request.POST.get('reason', '').strip(),
+                )
+            project.delete()
+        messages.warning(request, f"Project '{project_title}' and all its related data{' (including invoices)' if has_invoices else ''} have been permanently deleted.")
+        if is_ajax:
+            return JsonResponse({'ok': True, 'redirect': reverse('projects:dashboard')})
+        return redirect('projects:dashboard')
+
+    context = {
+        'project': project,
+        'invoices': invoices,
+        'has_invoices': has_invoices,
+        'total_invoiced': project.total_invoiced_grand if has_invoices else 0,
+        'total_received': project.total_received if has_invoices else 0,
+    }
     return render(request, 'projects/project_confirm_delete.html', context)

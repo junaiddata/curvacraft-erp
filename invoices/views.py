@@ -198,7 +198,7 @@ def invoice_pdf_view(request, pk):
         topMargin=1.2*inch, 
         bottomMargin=1.5*inch,
         title=f"Tax Invoice {invoice.invoice_number}",
-        author="CURVACRAFT DESIGN & BUILD STUDIO"
+        author="Curvacraft Decoration Design LLC"
     )
     
     content_width = doc.width
@@ -258,7 +258,7 @@ def invoice_pdf_view(request, pk):
     """
     company_info = f"""
         <font color='#{accent_color.hexval()[2:]}' size='11'><b>FROM</b></font><br/>
-        <font size='10'><b>CURVACRAFT DESIGN & BUILD STUDIO</b></font><br/>
+        <font size='10'><b>CURVACRAFT DECORATION DESIGN LLC</b></font><br/>
         Studio Management Division<br/>
         reachout@curvacraft.com<br/>
         www.curvacraft.com<br/>
