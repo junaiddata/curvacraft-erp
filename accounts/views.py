@@ -4,12 +4,13 @@ from projects.models import Project # To get global stats
 from invoices.models import Invoice
 from .forms import PaymentForm, CreditNoteForm
 from .models import Payment
+from .receipt_pdf import build_receipt_pdf
 from django.shortcuts import get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from users.decorators import admin_required
 from decimal import Decimal
-from django.http import HttpResponse
+from django.http import FileResponse, HttpResponse
 import csv
 from django.utils import timezone
 
@@ -104,6 +105,21 @@ def add_payment(request, invoice_pk):
         'amount_due': amount_due_rounded,
     }
     return render(request, 'accounts/payment_form.html', context)
+
+
+@login_required
+@role_required('admin')
+def payment_receipt(request, pk):
+    """Download the PDF receipt for a recorded payment."""
+    payment = get_object_or_404(
+        Payment.objects.select_related('invoice__project__customer'), pk=pk
+    )
+    customer_name = payment.invoice.project.customer.name.replace(' ', '_')
+    return FileResponse(
+        build_receipt_pdf(payment),
+        as_attachment=True,
+        filename=f"Receipt_{payment.receipt_number}_{customer_name}.pdf",
+    )
 
 
 @login_required

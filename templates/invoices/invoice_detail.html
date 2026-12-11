@@ -110,6 +110,7 @@
                             <td>{{ payment.amount|floatformat:2|intcomma }}</td>
                             <td>{{ payment.payment_method|default:"—" }}</td>
                             <td>
+                                <a href="{% url 'accounts:payment_receipt' pk=payment.pk %}" title="{{ payment.receipt_number }}" style="font-size: 0.85rem; margin-right: 0.75rem;">Receipt</a>
                                 <a href="{% url 'accounts:delete_payment' pk=payment.pk %}" style="color: var(--error); font-size: 0.85rem;">Delete</a>
                             </td>
                         </tr>
